@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Leader Dashboard | SthreeConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="navbarMount"></div>
+
+    <div class="sc-dashboard-shell">
+        <aside class="sc-sidebar">
+            <div class="mb-4 px-2">
+                <div class="small text-warning fw-semibold">Group Leader Portal</div>
+                <h5 class="fw-bold mb-0" id="leadSidebarName">Leader</h5>
+                <div class="small opacity-75" id="leadSidebarGroup">SHG Group</div>
+                <div class="small text-warning mt-1" id="leadSidebarCode"></div>
+            </div>
+            <div class="sc-sidebar-nav">
+                <button class="sc-side-link active" data-tab="overviewTab"><i class="bi bi-speedometer2"></i> Overview & Analytics</button>
+                <button class="sc-side-link" data-tab="ordersTab"><i class="bi bi-pie-chart-fill"></i> Orders & Allocation</button>
+                <button class="sc-side-link" data-tab="membersTab"><i class="bi bi-people-fill"></i> Group Members</button>
+                <button class="sc-side-link" data-tab="productsTab"><i class="bi bi-box-seam"></i> Product Hub</button>
+                <button class="sc-side-link" data-tab="tasksTab"><i class="bi bi-list-task"></i> Production Tasks</button>
+                <button class="sc-side-link" data-tab="materialsTab"><i class="bi bi-recycle"></i> Raw Materials</button>
+                <button class="sc-side-link" data-tab="earningsTab"><i class="bi bi-cash-coin"></i> Earnings & Reports</button>
+                <button class="sc-side-link" data-tab="commsTab"><i class="bi bi-megaphone"></i> Announcements & Alerts</button>
+            </div>
+        </aside>
+
+        <main class="sc-dashboard-main">
+            <!-- Summary Stat Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="sc-stat-card">
+                        <div class="sc-stat-label">Members</div>
+                        <div class="sc-stat-value" id="statLeadMembers">0</div>
+                        <small class="text-warning fw-semibold" id="statLeadPendingReq"></small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="sc-stat-card">
+                        <div class="sc-stat-label">Active Products</div>
+                        <div class="sc-stat-value" id="statLeadProducts">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="sc-stat-card">
+                        <div class="sc-stat-label">Total Orders</div>
+                        <div class="sc-stat-value" id="statLeadOrders">0</div>
+                        <small class="text-muted" id="statLeadOrderSub"></small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="sc-stat-card">
+                        <div class="sc-stat-label">Pending Tasks</div>
+                        <div class="sc-stat-value" id="statLeadTasks">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="sc-stat-card">
+                        <div class="sc-stat-label">Group Revenue</div>
+                        <div class="sc-stat-value fs-4" id="statLeadRevenue">₹0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="sc-stat-card">
+                        <div class="sc-stat-label">Net Profit</div>
+                        <div class="sc-stat-value fs-4" id="statLeadProfit">₹0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1. Overview Tab -->
+            <section id="overviewTab" class="dash-tab">
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-8">
+                        <div class="sc-card p-4 h-100">
+                            <h5 class="fw-bold text-success mb-3">Monthly Revenue, Expenses & Profit</h5>
+                            <canvas id="financialChart" height="120"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="sc-card p-4 h-100">
+                            <h5 class="fw-bold text-success mb-3">Order Status Breakdown</h5>
+                            <canvas id="orderStatusChart" height="210"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="sc-card p-4">
+                    <h5 class="fw-bold text-success mb-3">Recent Notifications & Activity</h5>
+                    <div id="overviewNotifList"></div>
+                </div>
+            </section>
+
+            <!-- 2. Orders & Collaborative Allocation Tab -->
+            <section id="ordersTab" class="dash-tab d-none">
+                <div class="sc-card p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h4 class="fw-bold text-success mb-0">Order Management & Collaborative Allocation</h4>
+                            <p class="small text-muted mb-0">Divide large orders across members by capacity and monitor real-time completion before marking complete.</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="leadOrderSearch" class="form-control form-control-sm" placeholder="Search order # or customer...">
+                            <select id="leadOrderFilter" class="form-select form-select-sm" style="width:170px;">
+                                <option value="">All Statuses</option>
+                                <option value="NEW_ORDER">New Order</option>
+                                <option value="CONFIRMED">Confirmed</option>
+                                <option value="IN_PRODUCTION">In Production</option>
+                                <option value="READY_FOR_DELIVERY">Ready for Delivery</option>
+                                <option value="COMPLETED">Completed</option>
+                                <option value="CANCELLED">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="leadOrdersList"></div>
+                </div>
+            </section>
+
+            <!-- 3. Group Members Tab -->
+            <section id="membersTab" class="dash-tab d-none">
+                <div class="sc-card p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h4 class="fw-bold text-success mb-0">Group Members & Join Requests</h4>
+                        <button class="btn btn-sc-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+                            <i class="bi bi-person-plus me-1"></i> Add Member
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Specialty</th>
+                                    <th>Daily Capacity</th>
+                                    <th>Units Done</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leadMembersBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Product Hub Tab -->
+            <section id="productsTab" class="dash-tab d-none">
+                <div class="sc-card p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h4 class="fw-bold text-success mb-0">Group Product Hub</h4>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="leadProdSearch" class="form-control form-control-sm" placeholder="Search products...">
+                            <button class="btn btn-sc-primary btn-sm" data-bs-toggle="modal" data-bs-target="#leadProductModal" id="leadAddProdBtn">
+                                <i class="bi bi-plus-lg me-1"></i> Add Product
+                            </button>
+                        </div>
+                    </div>
+                    <div id="leadProductsGrid" class="row g-3"></div>
+                </div>
+            </section>
+
+            <!-- 5. Production Tasks Tab -->
+            <section id="tasksTab" class="dash-tab d-none">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="sc-card p-4">
+                            <h5 class="fw-bold text-success mb-3">Assign Production Task</h5>
+                            <form id="leadCreateTaskForm">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Assign To Member *</label>
+                                    <select id="taskAssignee" class="form-select" required></select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Link to Order (optional)</label>
+                                    <select id="taskOrderId" class="form-select">
+                                        <option value="">-- General Group Task --</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Task Title *</label>
+                                    <input type="text" id="taskTitle" class="form-control" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Description</label>
+                                    <textarea id="taskDesc" class="form-control" rows="2"></textarea>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Target Qty *</label>
+                                        <input type="number" id="taskTargetQty" class="form-control" min="1" value="10" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Due Date</label>
+                                        <input type="date" id="taskDueDate" class="form-control">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-sc-primary w-100">Assign Task</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="sc-card p-4">
+                            <h5 class="fw-bold text-success mb-3">Group Production Tasks</h5>
+                            <div id="leadTasksList"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. Raw Materials Tab -->
+            <section id="materialsTab" class="dash-tab d-none">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="sc-card p-4 mb-4">
+                            <h5 class="fw-bold text-success mb-3">Add Raw Material</h5>
+                            <form id="leadAddMaterialForm">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Material Name *</label>
+                                    <input type="text" id="leadMatName" class="form-control" required>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Quantity *</label>
+                                        <input type="number" step="0.01" min="0.01" id="leadMatQty" class="form-control" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Unit *</label>
+                                        <input type="text" id="leadMatUnit" class="form-control" placeholder="kg, meters..." required>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Listing Type</label>
+                                    <select id="leadMatType" class="form-select">
+                                        <option value="SURPLUS">Surplus (Available)</option>
+                                        <option value="REQUIRED">Required</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Description</label>
+                                    <input type="text" id="leadMatDesc" class="form-control">
+                                </div>
+                                <button type="submit" class="btn btn-sc-primary w-100">Post Material</button>
+                            </form>
+                        </div>
+                        <div class="sc-card p-4">
+                            <h5 class="fw-bold text-success mb-3">Incoming Sharing Requests</h5>
+                            <div id="leadIncomingMatReqs"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="sc-card p-4 mb-4">
+                            <h5 class="fw-bold text-success mb-3">Raw Materials Directory (All SHGs)</h5>
+                            <div id="leadAllMaterials"></div>
+                        </div>
+                        <div class="sc-card p-4">
+                            <h5 class="fw-bold text-success mb-3">Outgoing Material Requests</h5>
+                            <div id="leadOutgoingMatReqs"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. Earnings & Reports Tab -->
+            <section id="earningsTab" class="dash-tab d-none">
+                <div class="sc-card p-4 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                        <div>
+                            <h4 class="fw-bold text-success mb-1">Earnings, Expenses & Net Profit Report</h4>
+                            <p class="small text-muted mb-0">Revenue, operational expenses, and calculated profit are tracked distinctly.</p>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-end gap-2">
+                            <div>
+                                <label class="form-label small mb-1">From</label>
+                                <input type="date" id="repStartDate" class="form-control form-control-sm">
+                            </div>
+                            <div>
+                                <label class="form-label small mb-1">To</label>
+                                <input type="date" id="repEndDate" class="form-control form-control-sm">
+                            </div>
+                            <button id="repFilterBtn" class="btn btn-sc-primary btn-sm">Apply Filter</button>
+                            <button id="repResetBtn" class="btn btn-outline-secondary btn-sm">Reset</button>
+                            <button id="repCsvBtn" class="btn btn-sc-gold btn-sm"><i class="bi bi-download me-1"></i> Export CSV</button>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="small text-muted fw-semibold">TOTAL REVENUE (Sales)</div>
+                                <div class="fs-3 fw-bold text-success" id="repRevenue">₹0.00</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="small text-muted fw-semibold">TOTAL EXPENSES</div>
+                                <div class="fs-3 fw-bold text-danger" id="repExpenses">₹0.00</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="small text-muted fw-semibold">CALCULATED NET PROFIT</div>
+                                <div class="fs-3 fw-bold text-primary" id="repProfit">₹0.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-lg-4">
+                            <div class="border rounded-3 p-3 bg-light">
+                                <h6 class="fw-bold text-success mb-3">Record Group Expense</h6>
+                                <form id="recordExpenseForm">
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold">Category *</label>
+                                        <select id="expCategory" class="form-select form-select-sm">
+                                            <option value="Raw Materials">Raw Materials</option>
+                                            <option value="Packaging">Packaging</option>
+                                            <option value="Logistics">Logistics</option>
+                                            <option value="Tools & Equipment">Tools & Equipment</option>
+                                            <option value="Utilities">Utilities</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold">Description *</label>
+                                        <input type="text" id="expDesc" class="form-control form-control-sm" required>
+                                    </div>
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6">
+                                            <label class="form-label small fw-semibold">Amount (₹) *</label>
+                                            <input type="number" step="0.01" min="0.01" id="expAmount" class="form-control form-control-sm" required>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label small fw-semibold">Date</label>
+                                            <input type="date" id="expDate" class="form-control form-control-sm">
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-sc-primary btn-sm w-100">Record Expense</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="col-lg-8">
+                            <h6 class="fw-bold text-success">Product-Wise Sales</h6>
+                            <div class="table-responsive mb-3">
+                                <table class="table table-sm table-bordered">
+                                    <thead class="table-light"><tr><th>Product</th><th>Units Sold</th><th>Revenue</th></tr></thead>
+                                    <tbody id="repProductSalesBody"></tbody>
+                                </table>
+                            </div>
+                            <h6 class="fw-bold text-success">Member Contributions</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead class="table-light"><tr><th>Member</th><th>Allocated</th><th>Completed</th><th>Tasks Done</th><th>Est. Revenue Share</th></tr></thead>
+                                    <tbody id="repMemberContribBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 mt-2">
+                        <div class="col-lg-6">
+                            <h6 class="fw-bold text-success">Order-Wise & Recorded Earnings</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead class="table-light"><tr><th>Date</th><th>Order</th><th>Description</th><th>Amount</th></tr></thead>
+                                    <tbody id="repEarningsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <h6 class="fw-bold text-success">Expense Ledger</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead class="table-light"><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
+                                    <tbody id="repExpensesBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. Announcements & Notifications Tab -->
+            <section id="commsTab" class="dash-tab d-none">
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="sc-card p-4">
+                            <h5 class="fw-bold text-success mb-3">Post Group Announcement</h5>
+                            <form id="leadAnnouncementForm">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Title *</label>
+                                    <input type="text" id="annTitle" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Message *</label>
+                                    <textarea id="annContent" class="form-control" rows="3" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-sc-primary w-100">Publish Announcement</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="sc-card p-4 mb-4">
+                            <h5 class="fw-bold text-success mb-3">Group Announcements</h5>
+                            <div id="leadAnnouncementsList"></div>
+                        </div>
+                        <div class="sc-card p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold text-success mb-0">Notifications</h5>
+                                <button id="leadReadAllBtn" class="btn btn-sc-outline btn-sm">Mark All Read</button>
+                            </div>
+                            <div id="leadNotifList"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div class="modal fade" id="addMemberModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="addMemberForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold text-success">Add Group Member</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Full Name *</label>
+                            <input type="text" id="newMemName" class="form-control" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Email *</label>
+                            <input type="email" id="newMemEmail" class="form-control" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Phone *</label>
+                            <input type="tel" id="newMemPhone" class="form-control" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Initial Password *</label>
+                            <input type="password" id="newMemPass" class="form-control" minlength="6" required>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-7">
+                                <label class="form-label small fw-semibold">Specialty</label>
+                                <input type="text" id="newMemSpecialty" class="form-control" placeholder="e.g., Weaving">
+                            </div>
+                            <div class="col-5">
+                                <label class="form-label small fw-semibold">Daily Capacity</label>
+                                <input type="number" id="newMemCap" class="form-control" min="1" value="15">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sc-primary">Add Member</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal fade" id="leadProductModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="leadProductForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold text-success" id="leadProdModalTitle">Add Product</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="leadProdId">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Product Name *</label>
+                            <input type="text" id="leadProdName" class="form-control" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Category *</label>
+                            <select id="leadProdCategory" class="form-select" required></select>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Price (₹) *</label>
+                                <input type="number" step="0.01" min="0.01" id="leadProdPrice" class="form-control" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Available Stock *</label>
+                                <input type="number" min="0" id="leadProdQty" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Description *</label>
+                            <textarea id="leadProdDesc" class="form-control" rows="2" required></textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Upload Image (JPG/PNG/WEBP)</label>
+                            <input type="file" id="leadProdImageFile" class="form-control" accept="image/*">
+                            <input type="hidden" id="leadProdImageUrl">
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="leadProdAvailable" checked>
+                            <label class="form-check-label small" for="leadProdAvailable">Available in Marketplace</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sc-primary">Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Collaborative Order Allocation Modal -->
+    <div class="modal fade" id="allocateOrderModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form id="allocateOrderForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold text-success">Collaborative Order Allocation</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="allocOrderId">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Select Order Item to Allocate *</label>
+                            <select id="allocOrderItemSelect" class="form-select"></select>
+                            <div class="small text-muted mt-1" id="allocItemHint"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold mb-0">Assign Quantities to Members</h6>
+                            <button type="button" id="addAllocRowBtn" class="btn btn-sc-outline btn-sm">
+                                <i class="bi bi-plus-circle me-1"></i> Add Member Split
+                            </button>
+                        </div>
+                        <div id="allocRowsContainer" class="d-grid gap-2 mb-3"></div>
+                        <div class="alert alert-info py-2 small mb-0" id="allocValidationStatus">
+                            Total entered: <strong>0</strong> units
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sc-primary">Confirm Allocation</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/leader-dashboard.js"></script>
+</body>
+</html>

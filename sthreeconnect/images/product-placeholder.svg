@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" rx="16" fill="#edf1e7"/>
+  <circle cx="200" cy="135" r="56" fill="#426b50" opacity="0.15"/>
+  <rect x="155" y="100" width="90" height="75" rx="12" fill="#426b50" opacity="0.85"/>
+  <path d="M178 100 C178 75 222 75 222 100" fill="none" stroke="#d4a84f" stroke-width="6" stroke-linecap="round"/>
+  <text x="200" y="218" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#365b43">SthreeConnect Artisan Product</text>
+</svg>

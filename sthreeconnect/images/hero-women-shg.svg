@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" width="800" height="540">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#edf1e7"/>
+      <stop offset="100%" stop-color="#faf8f2"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#426b50"/>
+      <stop offset="100%" stop-color="#2f4f3a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="540" rx="28" fill="url(#bgGrad)"/>
+  <circle cx="660" cy="110" r="85" fill="#d4a84f" opacity="0.22"/>
+  <circle cx="130" cy="430" r="110" fill="#8b9c64" opacity="0.18"/>
+  <!-- Craft Table -->
+  <rect x="90" y="340" width="620" height="24" rx="12" fill="#8c6239"/>
+  <rect x="140" y="364" width="18" height="110" rx="6" fill="#734f2d"/>
+  <rect x="642" y="364" width="18" height="110" rx="6" fill="#734f2d"/>
+  <!-- Woman 1 (Left - Weaving Basket) -->
+  <circle cx="230" cy="185" r="34" fill="#d99b78"/>
+  <path d="M196 175 C196 140 264 140 264 175 C264 162 246 154 230 154 C214 154 196 162 196 175 Z" fill="#2c2420"/>
+  <circle cx="230" cy="144" r="14" fill="#2c2420"/>
+  <path d="M180 340 L195 232 C202 218 258 218 265 232 L280 340 Z" fill="url(#greenGrad)"/>
+  <path d="M210 232 L255 305" stroke="#d4a84f" stroke-width="10" stroke-linecap="round"/>
+  <!-- Woman 2 (Center - Group Leader with Tablet/Plan) -->
+  <circle cx="400" cy="165" r="36" fill="#c98460"/>
+  <path d="M364 156 C364 120 436 120 436 156 C436 142 418 134 400 134 C382 134 364 142 364 156 Z" fill="#1e1815"/>
+  <circle cx="400" cy="124" r="15" fill="#1e1815"/>
+  <path d="M342 340 L362 214 C370 198 430 198 438 214 L458 340 Z" fill="#d4a84f"/>
+  <path d="M362 218 L438 308" stroke="#365b43" stroke-width="12" stroke-linecap="round"/>
+  <rect x="372" y="255" width="56" height="42" rx="6" fill="#ffffff" stroke="#365b43" stroke-width="3"/>
+  <line x1="382" y1="270" x2="418" y2="270" stroke="#8b9c64" stroke-width="4" stroke-linecap="round"/>
+  <line x1="382" y1="282" x2="408" y2="282" stroke="#d4a84f" stroke-width="4" stroke-linecap="round"/>
+  <!-- Woman 3 (Right - Terracotta & Textiles) -->
+  <circle cx="570" cy="185" r="34" fill="#e0a988"/>
+  <path d="M536 175 C536 140 604 140 604 175 C604 162 586 154 570 154 C554 154 536 162 536 175 Z" fill="#2c2420"/>
+  <circle cx="570" cy="144" r="14" fill="#2c2420"/>
+  <path d="M520 340 L535 232 C542 218 598 218 605 232 L620 340 Z" fill="#8b9c64"/>
+  <path d="M550 232 L595 305" stroke="#faf8f2" stroke-width="10" stroke-linecap="round"/>
+  <!-- Products on Table -->
+  <!-- Woven Basket -->
+  <path d="M155 340 L170 296 L235 296 L250 340 Z" fill="#c7954b" stroke="#8c6239" stroke-width="3"/>
+  <line x1="168" y1="312" x2="237" y2="312" stroke="#8c6239" stroke-width="2"/>
+  <line x1="162" y1="326" x2="243" y2="326" stroke="#8c6239" stroke-width="2"/>
+  <!-- Tote Bag -->
+  <rect x="295" y="295" width="48" height="45" rx="6" fill="#d9c39e" stroke="#426b50" stroke-width="3"/>
+  <path d="M308 295 C308 275 330 275 330 295" fill="none" stroke="#426b50" stroke-width="3"/>
+  <!-- Terracotta Pot -->
+  <ellipse cx="495" cy="320" rx="24" ry="20" fill="#c46644"/>
+  <rect x="483" y="294" width="24" height="10" rx="4" fill="#b05535"/>
+  <!-- Plant Sprout -->
+  <path d="M620 340 L630 304 L665 304 L675 340 Z" fill="#426b50"/>
+  <path d="M648 304 C648 282 632 276 626 286 C634 294 642 298 648 304 Z" fill="#8b9c64"/>
+  <path d="M648 304 C648 278 666 272 672 284 C664 294 655 298 648 304 Z" fill="#8b9c64"/>
+  <!-- Floating Collaboration Badge -->
+  <rect x="240" y="42" width="320" height="48" rx="24" fill="#ffffff" stroke="#dce5d5" stroke-width="2"/>
+  <circle cx="272" cy="66" r="10" fill="#426b50"/>
+  <text x="294" y="72" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#365b43">Together We Grow. Together We Succeed.</text>
+</svg>

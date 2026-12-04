@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Dashboard | SthreeConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="navbarMount"></div>
+
+    <div class="sc-dashboard-shell">
+        <aside class="sc-sidebar">
+            <div class="mb-4 px-2">
+                <div class="small text-warning fw-semibold">SHG Member Portal</div>
+                <h5 class="fw-bold mb-0" id="memSidebarName">Member</h5>
+                <div class="small opacity-75" id="memSidebarGroup">-</div>
+            </div>
+            <div class="sc-sidebar-nav">
+                <button class="sc-side-link active" data-tab="overviewTab"><i class="bi bi-grid"></i> Overview</button>
+                <button class="sc-side-link" data-tab="allocationsTab"><i class="bi bi-pie-chart"></i> Assigned Orders</button>
+                <button class="sc-side-link" data-tab="tasksTab"><i class="bi bi-list-check"></i> Production Tasks</button>
+                <button class="sc-side-link" data-tab="productsTab"><i class="bi bi-box-seam"></i> Product Hub</button>
+                <button class="sc-side-link" data-tab="materialsTab"><i class="bi bi-recycle"></i> Raw Materials</button>
+                <button class="sc-side-link" data-tab="groupTab"><i class="bi bi-people"></i> Group & Announcements</button>
+                <button class="sc-side-link" data-tab="notificationsTab"><i class="bi bi-bell"></i> Notifications</button>
+            </div>
+        </aside>
+
+        <main class="sc-dashboard-main">
+            <div id="pendingBanner" class="alert alert-warning d-none mb-4"></div>
+
+            <!-- Summary Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="sc-stat-card">
+                        <div class="sc-stat-label">Assigned Tasks</div>
+                        <div class="sc-stat-value" id="statAssignedTasks">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="sc-stat-card">
+                        <div class="sc-stat-label">Pending Tasks</div>
+                        <div class="sc-stat-value" id="statPendingTasks">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="sc-stat-card">
+                        <div class="sc-stat-label">Completed Tasks</div>
+                        <div class="sc-stat-value" id="statCompletedTasks">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="sc-stat-card">
+                        <div class="sc-stat-label">Order Allocations</div>
+                        <div class="sc-stat-value" id="statAllocCount">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="sc-stat-card">
+                        <div class="sc-stat-label">Completed Units</div>
+                        <div class="sc-stat-value" id="statUnitsDone">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="sc-stat-card">
+                        <div class="sc-stat-label">Est. Earnings</div>
+                        <div class="sc-stat-value fs-4" id="statMemberEarnings">₹0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overview Tab -->
+            <section id="overviewTab" class="dash-tab">
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="sc-card p-4 h-100">
+                            <h5 class="fw-bold text-success mb-3">My Active Order Allocations</h5>
+                            <div id="overviewAllocations"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="sc-card p-4 h-100">
+                            <h5 class="fw-bold text-success mb-3">Recent Announcements & Alerts</h5>
+                            <div id="overviewAnnouncements"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Allocations Tab -->
+            <section id="allocationsTab" class="dash-tab d-none">
+                <div class="sc-card p-4">
+                    <h4 class="fw-bold text-success mb-1">Collaborative Order Allocations</h4>
+                    <p class="small text-muted mb-3">Update your completed units below. Your Group Leader is notified automatically.</p>
+                    <div id="memberAllocationsList"></div>
+                </div>
+            </section>
+
+            <!-- Tasks Tab -->
+            <section id="tasksTab" class="dash-tab d-none">
+                <div class="sc-card p-4">
+                    <h4 class="fw-bold text-success mb-3">Assigned Production Tasks</h4>
+                    <div id="memberTasksList"></div>
+                </div>
+            </section>
+
+            <!-- Product Hub Tab -->
+            <section id="productsTab" class="dash-tab d-none">
+                <div class="sc-card p-4 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h4 class="fw-bold text-success mb-0">SHG Product Hub</h4>
+                        <button class="btn btn-sc-primary btn-sm" data-bs-toggle="modal" data-bs-target="#memberProductModal" id="memAddProductBtn">
+                            <i class="bi bi-plus-lg me-1"></i> Add Product
+                        </button>
+                    </div>
+                    <div id="memberProductsGrid" class="row g-3"></div>
+                </div>
+            </section>
+
+            <!-- Raw Materials Tab -->
+            <section id="materialsTab" class="dash-tab d-none">
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="sc-card p-4">
+                            <h5 class="fw-bold text-success mb-3">List Surplus or Required Material</h5>
+                            <form id="memAddMaterialForm">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Material Name *</label>
+                                    <input type="text" id="memMatName" class="form-control" required>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Quantity *</label>
+                                        <input type="number" step="0.01" min="0.01" id="memMatQty" class="form-control" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Unit *</label>
+                                        <input type="text" id="memMatUnit" class="form-control" placeholder="kg, meters..." required>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Listing Type</label>
+                                    <select id="memMatType" class="form-select">
+                                        <option value="SURPLUS">Surplus (Available to Share)</option>
+                                        <option value="REQUIRED">Required (Needed by Group)</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Description</label>
+                                    <input type="text" id="memMatDesc" class="form-control">
+                                </div>
+                                <button type="submit" class="btn btn-sc-primary w-100">Post Material</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="sc-card p-4 mb-4">
+                            <h5 class="fw-bold text-success mb-3">Available Raw Materials Across SHGs</h5>
+                            <div id="memAllMaterialsList"></div>
+                        </div>
+                        <div class="sc-card p-4">
+                            <h5 class="fw-bold text-success mb-3">My Group's Material Requests</h5>
+                            <div id="memOutgoingRequestsList"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Group & Announcements Tab -->
+            <section id="groupTab" class="dash-tab d-none">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="sc-card p-4 h-100">
+                            <h5 class="fw-bold text-success mb-3">Fellow SHG Members</h5>
+                            <div id="memGroupMembersList"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="sc-card p-4 h-100">
+                            <h5 class="fw-bold text-success mb-3">Group Announcements</h5>
+                            <div id="memAnnouncementsList"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notifications Tab -->
+            <section id="notificationsTab" class="dash-tab d-none">
+                <div class="sc-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold text-success mb-0">Notifications</h4>
+                        <button id="memReadAllBtn" class="btn btn-sc-outline btn-sm">Mark All Read</button>
+                    </div>
+                    <div id="memNotificationsList"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal fade" id="memberProductModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="memProductForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold text-success" id="memProdModalTitle">Add Product</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="memProdId">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Product Name *</label>
+                            <input type="text" id="memProdName" class="form-control" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Category *</label>
+                            <select id="memProdCategory" class="form-select" required></select>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Price (₹) *</label>
+                                <input type="number" step="0.01" min="0.01" id="memProdPrice" class="form-control" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Available Quantity *</label>
+                                <input type="number" min="0" id="memProdQty" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Description *</label>
+                            <textarea id="memProdDesc" class="form-control" rows="2" required></textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Upload Product Image (JPG/PNG/WEBP)</label>
+                            <input type="file" id="memProdImageFile" class="form-control" accept="image/*">
+                            <input type="hidden" id="memProdImageUrl">
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="memProdAvailable" checked>
+                            <label class="form-check-label small" for="memProdAvailable">Available in Marketplace</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sc-primary">Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/member-dashboard.js"></script>
+</body>
+</html>

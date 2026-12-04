@@ -1,0 +1,17 @@
+# Keep database passwords private
+**/application.properties
+**/application-local.properties
+.env
+.env.*
+
+# Ignore Java build files
+**/target/
+
+# Ignore uploads and logs
+**/uploads/
+*.log
+
+# Ignore editor files
+.idea/
+.vscode/
+*.iml

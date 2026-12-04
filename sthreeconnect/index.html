@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SthreeConnect | Together We Grow. Together We Succeed.</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="navbarMount"></div>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="sc-hero" id="home">
+            <div class="container">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-6">
+                        <span class="sc-eyebrow">Empowering Women Entrepreneurs</span>
+                        <h1>Together We Grow.<br>Together We Succeed.</h1>
+                        <p class="lead mb-4">
+                            SthreeConnect digitally unites Women Self-Help Groups (SHGs) to collaborate on large orders,
+                            share surplus raw materials, manage handmade products, and track fair earnings transparently.
+                        </p>
+                        <div class="d-flex flex-wrap gap-3">
+                            <a href="marketplace.html" class="btn btn-sc-primary btn-lg">
+                                <i class="bi bi-shop me-2"></i>Explore Marketplace
+                            </a>
+                            <a href="register.html" class="btn btn-sc-outline btn-lg">
+                                <i class="bi bi-people me-2"></i>Join or Create an SHG
+                            </a>
+                        </div>
+                        <div class="row g-3 mt-4 pt-2">
+                            <div class="col-4">
+                                <div class="fw-bold fs-4 text-success" id="statGroups">3+</div>
+                                <div class="small text-muted">Active SHGs</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold fs-4 text-success" id="statProducts">14+</div>
+                                <div class="small text-muted">Artisan Products</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold fs-4 text-success">100%</div>
+                                <div class="small text-muted">Collaborative</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="sc-hero-img-wrap">
+                            <img src="images/hero-women-shg.svg" alt="Women Self-Help Group members collaborating together">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About & Mission Section -->
+        <section class="sc-section-sage py-5" id="about">
+            <div class="container py-3">
+                <div class="row justify-content-center text-center mb-4">
+                    <div class="col-lg-8">
+                        <span class="sc-eyebrow">Who We Are</span>
+                        <h2 class="fw-bold text-success mb-3">Growing Together, Achieving Together</h2>
+                        <p class="text-muted fs-6 lh-lg">
+                            Instead of working in isolation with limited capacity, SthreeConnect enables women Self-Help Groups
+                            to pool their skills, fulfill bulk customer orders by splitting production across members, exchange
+                            surplus raw materials with neighboring SHGs, and maintain clear financial accountability.
+                        </p>
+                    </div>
+                </div>
+                <div class="row g-4 mt-1">
+                    <div class="col-md-4">
+                        <div class="sc-card p-4 h-100">
+                            <h5 class="fw-bold text-success"><i class="bi bi-bullseye me-2 text-warning"></i>Our Mission</h5>
+                            <p class="text-muted small mb-0">
+                                Empower rural and urban women entrepreneurs with an accessible digital workspace to scale
+                                handmade crafts, organic foods, and local enterprises together.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="sc-card p-4 h-100">
+                            <h5 class="fw-bold text-success"><i class="bi bi-diagram-3 me-2 text-warning"></i>Collaborative Scale</h5>
+                            <p class="text-muted small mb-0">
+                                Divide a 100-unit order across multiple SHG members based on their daily production capacity
+                                and track every unit in real time.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="sc-card p-4 h-100">
+                            <h5 class="fw-bold text-success"><i class="bi bi-graph-up-arrow me-2 text-warning"></i>Fair Transparency</h5>
+                            <p class="text-muted small mb-0">
+                                Separate group revenue, operational expenses, and net profit while recording every member's
+                                exact production contribution.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured SHG Products -->
+        <section class="py-5" id="featured-products">
+            <div class="container py-2">
+                <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+                    <div>
+                        <span class="sc-eyebrow">SHG Marketplace</span>
+                        <h2 class="fw-bold text-success mb-0">Featured Artisan Products</h2>
+                    </div>
+                    <a href="marketplace.html" class="btn btn-sc-outline">View All Products <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+                <div id="featuredProductsGrid" class="row g-4">
+                    <div class="col-12 text-center py-4 text-muted">
+                        <div class="spinner-border spinner-border-sm text-success me-2"></div> Loading featured products...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Platform Features -->
+        <section class="sc-section-sage py-5" id="features">
+            <div class="container py-2">
+                <div class="text-center mb-5">
+                    <span class="sc-eyebrow">Platform Capabilities</span>
+                    <h2 class="fw-bold text-success">Everything Your SHG Needs to Thrive</h2>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="sc-card p-4 h-100">
+                            <div class="sc-feature-icon"><i class="bi bi-box-seam"></i></div>
+                            <h5 class="fw-bold">Product Hub</h5>
+                            <p class="text-muted small mb-0">Showcase handcrafted goods with uploaded photos, categories, stock levels, and instant marketplace visibility.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="sc-card p-4 h-100">
+                            <div class="sc-feature-icon"><i class="bi bi-people-fill"></i></div>
+                            <h5 class="fw-bold">Group Collaboration</h5>
+                            <p class="text-muted small mb-0">Approve member join requests, assign production tasks, post announcements, and coordinate group schedules.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="sc-card p-4 h-100">
+                            <div class="sc-feature-icon"><i class="bi bi-recycle"></i></div>
+                            <h5 class="fw-bold">Raw Material Sharing</h5>
+                            <p class="text-muted small mb-0">List surplus or required raw materials and approve inter-SHG material sharing requests seamlessly.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="sc-card p-4 h-100">
+                            <div class="sc-feature-icon"><i class="bi bi-pie-chart-fill"></i></div>
+                            <h5 class="fw-bold">Collaborative Order Allocation</h5>
+                            <p class="text-muted small mb-0">Split large orders across multiple members by capacity and monitor live completion percentages.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="sc-card p-4 h-100">
+                            <div class="sc-feature-icon"><i class="bi bi-truck"></i></div>
+                            <h5 class="fw-bold">End-to-End Order Tracking</h5>
+                            <p class="text-muted small mb-0">Track orders from New Order to Confirmed, In Production, Ready for Delivery, and Completed.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="sc-card p-4 h-100">
+                            <div class="sc-feature-icon"><i class="bi bi-cash-coin"></i></div>
+                            <h5 class="fw-bold">Earnings & CSV Reports</h5>
+                            <p class="text-muted small mb-0">Analyze revenue, expenses, net profit, product sales, and member contributions with date-filtered CSV exports.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="py-5">
+            <div class="container py-2">
+                <div class="text-center mb-5">
+                    <span class="sc-eyebrow">Simple Workflow</span>
+                    <h2 class="fw-bold text-success">How SthreeConnect Works</h2>
+                </div>
+                <div class="row g-4 text-center">
+                    <div class="col-md-3">
+                        <div class="sc-card p-4 h-100">
+                            <div class="badge bg-success rounded-pill px-3 py-2 mb-3">Step 1</div>
+                            <h6 class="fw-bold">Register Your Role</h6>
+                            <p class="small text-muted mb-0">Join as a Group Leader to register an SHG, as a Member to join a group, or as a Customer to shop.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="sc-card p-4 h-100">
+                            <div class="badge bg-success rounded-pill px-3 py-2 mb-3">Step 2</div>
+                            <h6 class="fw-bold">List Products & Materials</h6>
+                            <p class="small text-muted mb-0">Upload handmade products to the public marketplace and share surplus raw materials across SHGs.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="sc-card p-4 h-100">
+                            <div class="badge bg-success rounded-pill px-3 py-2 mb-3">Step 3</div>
+                            <h6 class="fw-bold">Collaborate on Orders</h6>
+                            <p class="small text-muted mb-0">Group Leaders split large customer orders among members who update progress in real time.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="sc-card p-4 h-100">
+                            <div class="badge bg-success rounded-pill px-3 py-2 mb-3">Step 4</div>
+                            <h6 class="fw-bold">Deliver & Track Profit</h6>
+                            <p class="small text-muted mb-0">Complete orders once production reaches 100%, track expenses, and export group earnings reports.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="py-5 sc-section-sage">
+            <div class="container">
+                <div class="sc-card p-4 p-md-5 text-center">
+                    <h2 class="fw-bold text-success mb-2">Ready to Empower Your Self-Help Group?</h2>
+                    <p class="text-muted mb-4">Join SthreeConnect today and build stronger livelihoods through teamwork.</p>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <a href="register.html?role=GROUP_LEADER" class="btn btn-sc-primary btn-lg">Register an SHG Group</a>
+                        <a href="register.html?role=SHG_MEMBER" class="btn btn-sc-gold btn-lg">Join Existing SHG</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="footerMount"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

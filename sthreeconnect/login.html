@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | SthreeConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="navbarMount"></div>
+
+    <main class="py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-7 col-lg-5">
+                    <div class="sc-card p-4 p-md-5">
+                        <div class="text-center mb-4">
+                            <span class="sc-eyebrow">Welcome Back</span>
+                            <h2 class="fw-bold text-success mb-1">Sign In to SthreeConnect</h2>
+                            <p class="small text-muted mb-0">Together We Grow. Together We Succeed.</p>
+                        </div>
+
+                        <div id="loginAlert" class="alert alert-danger d-none" role="alert"></div>
+
+                        <form id="loginForm" novalidate>
+                            <div class="mb-3">
+                                <label for="loginEmail" class="form-label fw-semibold">Email Address</label>
+                                <input type="email" id="loginEmail" class="form-control" placeholder="you@example.com" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="loginPassword" class="form-label fw-semibold">Password</label>
+                                <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+                            </div>
+                            <button type="submit" id="loginSubmitBtn" class="btn btn-sc-primary w-100 py-2">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                            </button>
+                        </form>
+
+                        <p class="text-center small mt-3 mb-0">
+                            New to SthreeConnect? <a href="register.html" class="fw-semibold text-success">Create an account</a>
+                        </p>
+
+                        <hr class="my-4">
+                        <div class="bg-light rounded-3 p-3 border">
+                            <div class="small fw-bold text-success mb-2">
+                                <i class="bi bi-info-circle me-1"></i> Local Demo Accounts (Demo Password: <code>Demo@1234</code>)
+                            </div>
+                            <div class="d-grid gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-success text-start demo-fill"
+                                        data-email="leader.pragati@sthreeconnect.demo">
+                                    <strong>Group Leader</strong> (Pragati Women SHG) — leader.pragati@sthreeconnect.demo
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success text-start demo-fill"
+                                        data-email="bhavani@sthreeconnect.demo">
+                                    <strong>SHG Member</strong> (Pragati Women SHG) — bhavani@sthreeconnect.demo
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success text-start demo-fill"
+                                        data-email="customer@sthreeconnect.demo">
+                                    <strong>Customer</strong> — customer@sthreeconnect.demo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="footerMount"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const { request, getDashboardUrl, showToast } = window.SthreeAPI;
+            await window.SthreeAuth.renderNavbar();
+            window.SthreeAuth.renderFooter();
+
+            const existing = await window.SthreeAuth.fetchCurrentUser();
+            if (existing) {
+                window.location.href = getDashboardUrl(existing.role);
+                return;
+            }
+
+            document.querySelectorAll('.demo-fill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('loginEmail').value = btn.dataset.email;
+                    document.getElementById('loginPassword').value = 'Demo@1234';
+                });
+            });
+
+            const form = document.getElementById('loginForm');
+            const alertBox = document.getElementById('loginAlert');
+            const submitBtn = document.getElementById('loginSubmitBtn');
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                alertBox.classList.add('d-none');
+
+                const email = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                if (!email || !password) {
+                    alertBox.textContent = 'Please enter both email and password.';
+                    alertBox.classList.remove('d-none');
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
+
+                try {
+                    const user = await request('/api/auth/login', {
+                        method: 'POST',
+                        body: JSON.stringify({ email, password })
+                    });
+                    showToast(`Welcome back, ${user.fullName}!`, 'success');
+                    const params = new URLSearchParams(window.location.search);
+                    const next = params.get('next');
+                    window.location.href = next || getDashboardUrl(user.role);
+                } catch (err) {
+                    alertBox.textContent = err.message || 'Login failed. Check your credentials.';
+                    alertBox.classList.remove('d-none');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Login';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
