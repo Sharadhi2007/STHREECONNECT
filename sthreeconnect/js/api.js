@@ -1,8 +1,5 @@
 (function () {
-    const host = window.location.hostname || 'localhost';
-    const API_BASE = (window.location.port === '8080')
-        ? ''
-        : `${window.location.protocol}//${host}:8080`;
+    const API_BASE = 'https://sthreeconnect-1.onrender.com';
 
     let cachedCsrfToken = null;
 
