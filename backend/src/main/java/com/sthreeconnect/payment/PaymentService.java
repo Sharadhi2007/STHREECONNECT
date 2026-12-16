@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.util.*;
 
 @Service
 public class PaymentService {
@@ -38,22 +39,19 @@ public class PaymentService {
     }
 
     @Transactional
-    public JSONObject createPaymentOrder(String orderNumber) throws Exception {
+    public JSONObject createPaymentOrder(List<String> orderNumbers)
+            throws Exception {
 
         var customer = securityUtils.getCurrentUser();
 
-        Order order = orderRepository.findByOrderNumber(orderNumber)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Order not found"));
-
-        if (!order.getCustomer().getId().equals(customer.getId())) {
+        if (orderNumbers == null || orderNumbers.isEmpty()) {
             throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN, "You cannot pay for this order");
+                    HttpStatus.BAD_REQUEST, "No orders provided");
         }
 
-        if (order.getStatus() == OrderStatus.CANCELLED) {
+        if (new HashSet<>(orderNumbers).size() != orderNumbers.size()) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "This order is cancelled");
+                    HttpStatus.BAD_REQUEST, "Duplicate orders provided");
         }
 
         if (keyId == null || keyId.isBlank()
@@ -63,15 +61,32 @@ public class PaymentService {
                     "Payment service is not configured");
         }
 
-        Payment payment = paymentRepository.findByOrder_Id(order.getId())
-                .orElseGet(Payment::new);
+        List<Order> orders = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
 
-        if ("PAID".equals(payment.getStatus())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Order is already paid");
+        for (String orderNumber : orderNumbers) {
+
+            Order order = orderRepository.findByOrderNumber(orderNumber)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Order not found"));
+
+            if (!order.getCustomer().getId().equals(customer.getId())) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "You cannot pay for this order");
+            }
+
+            if (order.getStatus() != OrderStatus.NEW_ORDER) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Order is not awaiting payment: " + orderNumber);
+            }
+
+            orders.add(order);
+            total = total.add(order.getTotalAmount());
         }
 
-        long amountPaise = order.getTotalAmount()
+        long amountPaise = total
                 .multiply(new BigDecimal("100"))
                 .longValueExact();
 
@@ -80,26 +95,50 @@ public class PaymentService {
         JSONObject request = new JSONObject();
         request.put("amount", amountPaise);
         request.put("currency", "INR");
-        request.put("receipt", order.getOrderNumber());
+        request.put("receipt",
+                "BATCH-" + UUID.randomUUID().toString().substring(0, 12));
 
         com.razorpay.Order razorpayOrder =
                 client.orders.create(request);
 
-        payment.setOrder(order);
-        payment.setAmount(order.getTotalAmount());
+        Payment payment = new Payment();
+        payment.setOrders(orders);
+        payment.setAmount(total);
         payment.setStatus("PENDING");
-        payment.setRazorpayOrderId(razorpayOrder.get("id"));
+        payment.setRazorpayOrderId(
+                razorpayOrder.get("id").toString());
 
         paymentRepository.save(payment);
 
         JSONObject result = new JSONObject();
-        result.put("keyId", keyId.toString());
-        result.put("razorpayOrderId", razorpayOrder.get("id").toString());
+        result.put("keyId", keyId);
+        result.put("razorpayOrderId",
+                razorpayOrder.get("id").toString());
         result.put("amount", amountPaise);
         result.put("currency", "INR");
 
         return result;
     }
+    @Transactional
+public JSONObject createPaymentForPendingOrders() throws Exception {
+
+    var customer = securityUtils.getCurrentUser();
+
+    List<String> orderNumbers = orderRepository
+            .findByCustomerIdOrderByCreatedAtDesc(customer.getId())
+            .stream()
+            .filter(order -> order.getStatus() == OrderStatus.NEW_ORDER)
+            .map(Order::getOrderNumber)
+            .toList();
+
+    if (orderNumbers.isEmpty()) {
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "No pending orders found");
+    }
+
+    return createPaymentOrder(orderNumbers);
+}
 
     @Transactional
     public void verifyPayment(
@@ -110,18 +149,26 @@ public class PaymentService {
         Payment payment = paymentRepository
                 .findByRazorpayOrderId(razorpayOrderId)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Payment record not found"));
+                        HttpStatus.NOT_FOUND,
+                        "Payment record not found"));
 
         var customer = securityUtils.getCurrentUser();
 
-        if (!payment.getOrder().getCustomer().getId()
-                .equals(customer.getId())) {
+        if (payment.getOrders().stream().anyMatch(order ->
+                !order.getCustomer().getId().equals(customer.getId()))) {
             throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN, "Payment does not belong to you");
+                    HttpStatus.FORBIDDEN,
+                    "Payment does not belong to you");
         }
 
         if ("PAID".equals(payment.getStatus())) {
             return;
+        }
+
+        if (keySecret == null || keySecret.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Payment verification is not configured");
         }
 
         boolean valid = Utils.verifySignature(
@@ -132,16 +179,35 @@ public class PaymentService {
 
         if (!valid) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Invalid payment signature");
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid payment signature");
         }
 
         payment.setRazorpayPaymentId(razorpayPaymentId);
         payment.setStatus("PAID");
 
-        Order order = payment.getOrder();
-        order.setStatus(OrderStatus.CONFIRMED);
+        for (Order order : payment.getOrders()) {
+            order.setStatus(OrderStatus.CONFIRMED);
+            orderRepository.save(order);
+        }
 
         paymentRepository.save(payment);
-        orderRepository.save(order);
     }
+    @Transactional(readOnly = true)
+public List<Map<String, Object>> getPendingOrders() {
+
+    var customer = securityUtils.getCurrentUser();
+
+    return orderRepository
+            .findByCustomerIdOrderByCreatedAtDesc(customer.getId())
+            .stream()
+            .filter(order -> order.getStatus() == OrderStatus.NEW_ORDER)
+            .map(order -> {
+                Map<String, Object> item = new HashMap<>();
+                item.put("orderNumber", order.getOrderNumber());
+                item.put("totalAmount", order.getTotalAmount());
+                return item;
+            })
+            .toList();
+}
 }

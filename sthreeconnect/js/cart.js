@@ -93,28 +93,114 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        placeOrderBtn.disabled = true;
-        placeOrderBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Placing order...';
+   document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
 
-        try {
-            const orders = await request('/api/orders', {
-                method: 'POST',
-                body: JSON.stringify({
-                    shippingAddress: document.getElementById('checkoutAddress').value.trim(),
-                    contactPhone: document.getElementById('checkoutPhone').value.trim(),
-                    notes: document.getElementById('checkoutNotes').value.trim()
-                })
-            });
-            showToast(`Order placed successfully (${orders.length} order${orders.length > 1 ? 's' : ''})!`, 'success');
-            setTimeout(() => { window.location.href = 'customer-dashboard.html'; }, 900);
-        } catch (err) {
-            showToast(err.message, 'error');
-            placeOrderBtn.disabled = false;
-            placeOrderBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Place Order';
+    placeOrderBtn.disabled = true;
+    placeOrderBtn.innerHTML =
+        '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+
+    try {
+        // Step 1: Place separate orders for the SHG groups
+        const orders = await request('/api/orders', {
+            method: 'POST',
+            body: JSON.stringify({
+                shippingAddress: document.getElementById('checkoutAddress').value.trim(),
+                contactPhone: document.getElementById('checkoutPhone').value.trim(),
+                notes: document.getElementById('checkoutNotes').value.trim()
+            })
+        });
+
+        if (!orders || orders.length === 0) {
+            throw new Error('No orders were created.');
         }
-    });
+
+        // Step 2: Collect all order numbers
+        const orderNumbers = orders.map(order => order.orderNumber);
+
+        // Step 3: Create one combined Razorpay test payment
+        const payment = await request('/api/payments/orders', {
+            method: 'POST',
+            body: JSON.stringify(orderNumbers)
+        });
+
+        // Step 4: Load Razorpay Checkout
+        const scriptLoaded = await new Promise((resolve) => {
+            if (window.Razorpay) {
+                resolve(true);
+                return;
+            }
+
+            const script = document.createElement('script');
+            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+            document.body.appendChild(script);
+        });
+
+        if (!scriptLoaded) {
+            throw new Error('Unable to load payment checkout.');
+        }
+
+        // Step 5: Open test payment window
+        const options = {
+            key: payment.keyId,
+            amount: payment.amount,
+            currency: payment.currency,
+            name: 'SthreeConnect',
+            description: 'Combined SHG Order Payment',
+            order_id: payment.razorpayOrderId,
+
+            handler: async function (response) {
+                try {
+                    await request('/api/payments/verify', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            razorpayOrderId: response.razorpay_order_id,
+                            razorpayPaymentId: response.razorpay_payment_id,
+                            razorpaySignature: response.razorpay_signature
+                        })
+                    });
+
+                    showToast('Test payment verified successfully!', 'success');
+
+                    setTimeout(() => {
+                        window.location.href = 'customer-dashboard.html';
+                    }, 1000);
+
+                } catch (err) {
+                    showToast(err.message, 'error');
+                    placeOrderBtn.disabled = false;
+                    placeOrderBtn.textContent = 'Payment Verification Failed';
+                }
+            },
+
+            modal: {
+                ondismiss: function () {
+                    showToast(
+                        'Payment window closed. Your orders are still awaiting payment.',
+                        'warning'
+                    );
+                    placeOrderBtn.disabled = true;
+                    placeOrderBtn.textContent = 'Payment Pending';
+                }
+            },
+
+            theme: {
+                color: '#8e44ad'
+            }
+        };
+
+        const razorpay = new window.Razorpay(options);
+        razorpay.open();
+
+    } catch (err) {
+        showToast(err.message, 'error');
+        placeOrderBtn.disabled = false;
+        placeOrderBtn.innerHTML =
+            '<i class="bi bi-check2-circle me-1"></i> Place Order';
+    }
+});
 
     await loadCart();
 });

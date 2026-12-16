@@ -4,6 +4,8 @@ import com.sthreeconnect.entity.Order;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "payments")
@@ -13,9 +15,13 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "order_id", nullable = false, unique = true)
-    private Order order;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "payment_orders",
+        joinColumns = @JoinColumn(name = "payment_id"),
+        inverseJoinColumns = @JoinColumn(name = "order_id")
+    )
+    private List<Order> orders = new ArrayList<>();
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
@@ -38,21 +44,33 @@ public class Payment {
     }
 
     public Long getId() { return id; }
-    public Order getOrder() { return order; }
-    public void setOrder(Order order) { this.order = order; }
+
+    public List<Order> getOrders() { return orders; }
+
+    public void setOrders(List<Order> orders) {
+        this.orders = orders;
+    }
 
     public BigDecimal getAmount() { return amount; }
-    public void setAmount(BigDecimal amount) { this.amount = amount; }
+
+    public void setAmount(BigDecimal amount) {
+        this.amount = amount;
+    }
 
     public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
 
     public String getRazorpayOrderId() { return razorpayOrderId; }
+
     public void setRazorpayOrderId(String razorpayOrderId) {
         this.razorpayOrderId = razorpayOrderId;
     }
 
     public String getRazorpayPaymentId() { return razorpayPaymentId; }
+
     public void setRazorpayPaymentId(String razorpayPaymentId) {
         this.razorpayPaymentId = razorpayPaymentId;
     }

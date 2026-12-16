@@ -190,9 +190,17 @@ public class OrderService {
         if (!order.getGroup().getId().equals(group.getId())) {
             throw new ForbiddenException("You cannot update orders from another SHG group");
         }
-        if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.COMPLETED) {
-            throw new BadRequestException("Cannot change status of a " + order.getStatus() + " order");
-        }
+        if (order.getStatus() == OrderStatus.NEW_ORDER) {
+    throw new BadRequestException(
+            "This order must be paid and confirmed before production can begin."
+    );
+}
+
+if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.COMPLETED) {
+    throw new BadRequestException(
+            "Cannot change status of a " + order.getStatus() + " order"
+    );
+}
 
         if (newStatus == OrderStatus.CANCELLED) {
             restoreOrderStock(order);
@@ -261,10 +269,12 @@ public class OrderService {
         if (!order.getGroup().getId().equals(group.getId())) {
             throw new ForbiddenException("You can only allocate orders for your own SHG group");
         }
-        if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.COMPLETED) {
-            throw new BadRequestException("Cannot allocate a " + order.getStatus() + " order");
-        }
-
+        if (order.getStatus() != OrderStatus.CONFIRMED) {
+    throw new BadRequestException(
+            "Only paid and confirmed orders can be allocated. Current status: "
+                    + order.getStatus()
+    );
+}
         // Accumulate proposed allocations per order item to validate against order item quantity
         Map<Long, Integer> pendingAddPerItem = new HashMap<>();
         for (AllocationItemInput input : req.getAllocations()) {

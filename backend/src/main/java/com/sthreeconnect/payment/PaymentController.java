@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -18,12 +19,29 @@ public class PaymentController {
         this.paymentService = paymentService;
     }
 
-    @PostMapping("/orders/{orderNumber}")
+    @PostMapping("/orders")
     public ResponseEntity<Map<String, Object>> createPayment(
-            @PathVariable String orderNumber) throws Exception {
+            @RequestBody List<String> orderNumbers) throws Exception {
 
         JSONObject result =
-                paymentService.createPaymentOrder(orderNumber);
+                paymentService.createPaymentOrder(orderNumbers);
+
+        return ResponseEntity.ok(result.toMap());
+    }
+    @GetMapping("/pending")
+public ResponseEntity<List<Map<String, Object>>> getPendingOrders() {
+
+    List<Map<String, Object>> result =
+            paymentService.getPendingOrders();
+
+    return ResponseEntity.ok(result);
+}
+    @PostMapping("/pending")
+    public ResponseEntity<Map<String, Object>> payPendingOrders()
+            throws Exception {
+
+        JSONObject result =
+                paymentService.createPaymentForPendingOrders();
 
         return ResponseEntity.ok(result.toMap());
     }
